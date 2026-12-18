@@ -4,6 +4,8 @@ A subcontractor quote comparison (bid leveling) tool. It lines up quotes from se
 
 It is a single static web page. There is no build step, no server and no account, and nothing is uploaded: quotes are read and leveled in your browser.
 
+**Live demo:** https://jaddarazim01.github.io/bid-leveling-tool/ (loads a fictional sample drywall package)
+
 ![Leveled totals with the recommended low](docs/leveled-totals.png)
 
 ## What it does
