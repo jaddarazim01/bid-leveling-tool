@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bid Leveler: Subcontractor Quote Comparison</title>
+<meta name="claude:search" content="A bid leveling tool that compares subcontractor quotes side by side, normalizes units, flags excluded or missing scope, allowances, quantity differences and math errors, and computes leveled totals with plug values. Loads three sample drywall bids, imports quotes from CSV and exports a leveling sheet to Excel. Similar to an estimator's bid tab or scope leveling spreadsheet.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <h1>Bid Leveler</h1>
+      <p>Subcontractor quote comparison and scope leveling</p>
+    </div>
+  </div>
+  <nav class="actions">
+    <button type="button" id="btnSample" class="btn ghost">Load sample bids</button>
+    <label class="btn ghost" for="fileInput">Import CSV</label>
+    <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+    <button type="button" id="btnTemplate" class="btn ghost">CSV template</button>
+    <button type="button" id="btnPrint" class="btn ghost">Print</button>
+    <button type="button" id="btnExport" class="btn primary">Export to Excel</button>
+  </nav>
+</header>
+
+<main>
+  <div id="sampleBanner" class="banner">Sample data: three fictional drywall subcontractors on a fictional project. Import your own quotes as CSV to level a real package.</div>
+  <div id="errors" class="errors" hidden></div>
+
+  <section class="project card">
+    <div class="field wide"><label for="projectName">Project</label><input id="projectName" type="text"></div>
+    <div class="field wide"><label for="packageName">Bid package</label><input id="packageName" type="text"></div>
+    <div class="field"><label for="bidDate">Bid date</label><input id="bidDate" type="date"></div>
+    <div class="field toggle">
+      <label class="switch"><input type="checkbox" id="levelQty" checked><span></span></label>
+      <div><strong>Level quantities</strong><small>Price each bid at the reference quantity, using that bidder's own unit price</small></div>
+    </div>
+  </section>
+
+  <section id="headline" class="headline"></section>
+
+  <section id="bidderCards" class="cards"></section>
+  <div id="barLegend"></div>
+
+  <section class="card" id="plugPanel">
+    <div class="card-head">
+      <div>
+        <h2>Scope gaps to plug</h2>
+        <p class="muted">Each gap needs a plug value before the bids compare apples to apples. The reference is the average of the other bids for the same item; it is a starting point, not a price.</p>
+      </div>
+      <div class="head-actions">
+        <button type="button" id="btnFillPlugs" class="btn">Use reference values for blanks</button>
+        <button type="button" id="btnClearPlugs" class="btn ghost">Clear plugs</button>
+      </div>
+    </div>
+    <div id="plugList"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Leveling sheet</h2>
+        <p class="muted">Line items side by side, in common units. Hover a flag for details.</p>
+      </div>
+      <div class="legend">
+        <span class="chip ok">Included</span><span class="chip gap">Gap</span><span class="chip warn">Check</span><span class="chip info">Converted</span>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="levelTable" class="level"></table></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head"><div><h2>Clarifications to send</h2><p class="muted">Questions written from the flags, one list per bidder.</p></div></div>
+      <div id="questions"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Exclusions &amp; qualifications</h2><p class="muted">As written on each quote.</p></div></div>
+      <div id="qualifications"></div>
+      <div id="alternates"></div>
+    </div>
+  </section>
+
+  <section class="card help">
+    <h2>Load your own quotes</h2>
+    <p>Put every bidder in one CSV, one row per line item. Columns: <code>bidder, scope_code, description, qty, unit, unit_price, total, status, note</code>.</p>
+    <ul>
+      <li><strong>scope_code</strong> lines items up across bidders (for example GWB-01). Leave it blank and the description is used instead.</li>
+      <li><strong>unit</strong> accepts SF, SY, MSF, SQ, LF, EA, LS and common spellings. SY, MSF and squares convert to SF.</li>
+      <li><strong>status</strong>: Included, Excluded, By Others, Allowance, Alternate, or Note (for exclusions and qualifications text). Blank means Included.</li>
+      <li>Any scope item one bidder carries and another doesn't is flagged as a gap for the bidder who left it out.</li>
+    </ul>
+    <p class="muted">Everything runs in your browser. Nothing is uploaded.</p>
+  </section>
+</main>
+
+<footer class="foot">Bid Leveler · sample companies and prices are fictional · runs entirely in your browser</footer>
+
+<script src="lib/leveling.js"></script>
+<script src="lib/xlsx.js"></script>
+<script src="data/sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
